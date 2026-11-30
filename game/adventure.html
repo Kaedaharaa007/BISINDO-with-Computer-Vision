@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- Adventure page: walk the map and fight with signed words. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BISINDO Adventure</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Lilita+One&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ffc83d%22/%3E%3Ctext x=%2216%22 y=%2224%22 font-size=%2220%22 text-anchor=%22middle%22 font-family=%22Arial Black,sans-serif%22 fill=%22%230b0e1f%22%3EB%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<style>
+:root{--ink:#25285a;--paper:#f4f1ea;--bg:#0b1a33;--font:"Baloo 2",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:#fff;font:14px/1.4 var(--font);overflow:hidden}
+#wrap{position:fixed;inset:0;display:grid;place-items:center}
+canvas#g{background:#0b1a33;display:block;max-width:100vw;max-height:100vh;max-height:100dvh;object-fit:contain;background:#000;image-rendering:auto}
+#bar{position:fixed;top:10px;right:10px;display:flex;gap:8px;align-items:center}
+#bar button{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--paper);border:1px solid var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
+#bar button:hover{background:#e9e4d8}
+#bar button:focus-visible{outline:2px solid #8fcdee;outline-offset:2px}
+#cam{position:fixed;left:10px;bottom:10px;width:160px;height:120px;object-fit:cover;transform:scaleX(-1);border:1px solid #fff;border-radius:8px;display:none}
+#set{position:fixed;inset:0;background:rgba(7,8,13,.6);display:grid;place-items:center;z-index:5}#set[hidden]{display:none}
+#set .box{background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:10px;padding:20px 24px;width:min(720px,92vw);max-height:86vh;overflow:auto}
+#set h2{margin:0 0 12px;font-size:20px}#set label{display:grid;grid-template-columns:140px 1fr;gap:12px;align-items:center;margin:10px 0;font-weight:600}
+#set input[type=range]{width:100%}#set select{font:inherit;padding:4px 8px;border:1px solid var(--ink);border-radius:6px;background:#fff}
+#set button{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--ink);border-radius:6px;padding:5px 9px;cursor:pointer;margin:3px}
+#set button:hover{background:#e9e4d8}#devBox{border-top:1px solid #d6d0c2;margin-top:12px;padding-top:8px}#devBox .row{margin:8px 0}#devBox b{display:block;margin-bottom:2px}
+
+#set .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}#set .top h2{margin:0}
+.stabs{display:flex;border:1px solid var(--ink);border-radius:8px;overflow:hidden;margin-bottom:6px}.stabs button{flex:1;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;padding:8px 0!important}.stabs button+button{border-left:1px solid var(--ink)!important}.stabs button[aria-selected=true]{background:var(--ink)!important;color:var(--paper)}
+#set .hint{margin:12px 0 0;font-size:12px;color:#5b5f8f}.tp[hidden]{display:none}
+#sign{position:fixed;left:180px;bottom:14px;font-size:22px;font-weight:800;display:none}
+
+#bar button{font:800 13px "Baloo 2",system-ui;color:#fff;background:linear-gradient(#3a4580 0 50%,#2e3770 50%);border:3px solid #0b0e1f;border-radius:12px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.35),0 3px 0 #0b0e1f;padding:5px 12px}
+#bar button:hover{background:linear-gradient(#4552a4 0 50%,#36418a 50%)}#bar button:active{transform:translateY(2px)}
+#set .box{background:#1d2340;color:#fff;border:3px solid #0b0e1f;border-radius:16px;box-shadow:0 6px 0 #0b0e1f}
+#set h2{font:400 24px "Lilita One",sans-serif;color:#ffc83d;-webkit-text-stroke:1.5px #0b0e1f;paint-order:stroke fill}
+#set button{color:#fff;background:#3a4580;border:3px solid #0b0e1f;border-radius:10px}#set button:hover{background:#4552a4}
+#set select{background:#141831;color:#fff;border:2px solid #0b0e1f}#set .hint{color:#aab3e0}#set input[type=range]{accent-color:#ffc83d}
+.stabs{border:3px solid #0b0e1f!important;background:#141831}.stabs button{color:#aab3e0!important}.stabs button[aria-selected=true]{background:linear-gradient(#6bb8ff 0 50%,#4aa3ff 50%)!important;color:#fff!important}
+#devBox{border-top-color:#3a4580}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="g" width="960" height="600"></canvas></div>
+<div id="bar"><button id="camBtn" type="button">Camera off</button><button id="sndBtn" type="button">Sound on</button><button id="setBtn" type="button">Settings</button><button id="devBtn" type="button">Player mode</button><a href="index.html"><button type="button">Main menu</button></a></div>
+<div id="set" hidden><div class="box" role="dialog" aria-label="Settings"><div class="top"><h2>Settings</h2><button id="sClose" type="button">Close</button></div>
+<div class="stabs" role="tablist"><button role="tab" data-t="tSound" aria-selected="true" type="button">Sound</button><button role="tab" data-t="tGame" aria-selected="false" type="button">Game</button><button role="tab" data-t="tDev" aria-selected="false" type="button">Dev</button></div>
+<div class="tp" id="tSound"><label for="sMusic">Music volume<input id="sMusic" type="range" min="0" max="100"></label>
+<label for="sSfx">Effects volume<input id="sSfx" type="range" min="0" max="100"></label></div>
+<div class="tp" id="tGame" hidden><label for="sText">Text speed<select id="sText"><option value="40">Slow</option><option value="24">Normal</option><option value="10">Fast</option></select></label></div>
+<div class="tp" id="tDev" hidden><label for="sDev">Dev mode<span><input id="sDev" type="checkbox"> every land, room and fight open for testing</span></label>
+<div id="devBox" hidden></div></div>
+<p class="hint">Click outside this box or press Esc to close. Keys: Shift+S settings, Shift+M sound, Shift+D dev or player mode, Shift+H main menu, Shift+B bag, 1 to 8 side bar, Tab and Enter for any button.</p></div></div>
+<video id="cam" playsinline muted></video><div id="sign"></div>
+<script src="enemies.js" charset="utf-8"></script>
+<script src="worldmap.js" charset="utf-8"></script>
+<script src="music.js" charset="utf-8"></script>
+<script src="items.js" charset="utf-8"></script>
+<script src="adventure.js" charset="utf-8"></script>
+</body>
+</html>
